@@ -4,8 +4,8 @@ import { Observable, interval, map, merge } from 'rxjs';
 import { AlertingService, RuleChanges } from '../../application/alerting.service';
 import { IngestionService } from '../../application/ingestion.service';
 import { MonitoringService } from '../../application/monitoring.service';
+import { LiveEvent } from '../../application/ports';
 import { DomainError } from '../../domain/errors';
-import { LiveHub } from '../realtime/live-hub';
 import { ALERTING, INGESTION, LIVE, MONITORING } from './tokens';
 
 @ApiTags('Mesures')
@@ -92,10 +92,15 @@ export class AlertController {
   }
 }
 
+/** Source des événements temps réel, fournie par l'assemblage (la diffusion RxJS en production). */
+export interface LiveEvents {
+  readonly events: Observable<LiveEvent>;
+}
+
 @ApiTags('Temps réel')
 @Controller('api')
 export class StreamController {
-  constructor(@Inject(LIVE) private readonly live: LiveHub) {}
+  constructor(@Inject(LIVE) private readonly live: LiveEvents) {}
 
   @Sse('stream')
   @ApiOperation({ summary: 'Flux temps réel (Server-Sent Events) : lots de mesures et changements d’alertes' })

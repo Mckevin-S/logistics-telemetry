@@ -1,0 +1,99 @@
+# Vigie – télémétrie des flux de l'entrepôt, pile complète de démonstration
+#   docker compose up -d --build
+#   Tableau de bord : http://localhost:3000   API : http://localhost:8080/api/docs   Grafana : http://localhost:3001
+# Les identifiants ci-dessous servent uniquement en local.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: telemetry
+      POSTGRES_USER: telemetry
+      POSTGRES_PASSWORD: telemetry
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U telemetry -d telemetry"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  influxdb:
+    image: influxdb:2.7-alpine
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: telemetry-admin
+      DOCKER_INFLUXDB_INIT_ORG: entrepot
+      DOCKER_INFLUXDB_INIT_BUCKET: telemetry
+      DOCKER_INFLUXDB_INIT_RETENTION: 30d
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: telemetry-dev-token
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    ports:
+      - "8086:8086"
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://telemetry:telemetry@postgres:5432/telemetry
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: telemetry-dev-token
+      INFLUX_ORG: entrepot
+      INFLUX_BUCKET: telemetry
+    depends_on:
+      postgres:
+        condition: service_healthy
+      influxdb:
+        condition: service_healthy
+    restart: on-failure
+    ports:
+      - "8080:8080"
+
+  # Capteurs simulés : reconstitue les 6 dernières heures puis envoie un lot toutes les 5 s
+  simulator:
+    build: ./backend
+    command: ["node", "dist/simulator/run.js"]
+    environment:
+      API_URL: http://api:8080
+      BACKFILL_HOURS: "6"
+      SEED: "2027"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: on-failure
+    healthcheck:
+      disable: true
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: on-failure
+    ports:
+      - "3000:3000"
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: telemetry-admin
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/entrepot.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      influxdb:
+        condition: service_healthy
+    ports:
+      - "3001:3000"
+
+volumes:
+  postgres-data:
+  influxdb-data:

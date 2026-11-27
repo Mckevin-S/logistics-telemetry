@@ -1,0 +1,508 @@
+/*
+ * Vigie : supervision des flux d'un entrepôt.
+ * Une salle de contrôle claire : fond gris bleuté, instruments à cadran net, couleurs réservées aux états
+ * (sarcelle pour le direct, ambre pour un avertissement, rouge pour un incident critique).
+ */
+:root {
+  --bg: #eaeff2;
+  --surface: #ffffff;
+  --ink: #14212b;
+  --muted: #566672;
+  --line: #cfd8de;
+  --live: #0b7a75;
+  --warning: #b36b00;
+  --warning-bg: #fff4e0;
+  --critical: #b3121f;
+  --critical-bg: #fde9ea;
+  --focus: #1f5fbf;
+
+  --font: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-figures: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, sans-serif;
+
+  --step--1: 0.85rem;
+  --step-0: 1rem;
+  --step-1: 1.2rem;
+  --step-2: 1.5rem;
+  --step-3: 2rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+h1 {
+  font-size: var(--step-3);
+}
+
+h2 {
+  font-size: var(--step-2);
+}
+
+h3 {
+  font-size: var(--step-1);
+}
+
+p {
+  margin: 0;
+  max-width: 70ch;
+}
+
+a {
+  color: var(--focus);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Bandeau ---------- */
+
+.masthead {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.masthead-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  font-family: var(--font-figures);
+  font-weight: 600;
+  font-size: var(--step-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.masthead nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.masthead nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 0.25rem 0;
+  border-bottom: 3px solid transparent;
+}
+
+.masthead nav a[aria-current='page'] {
+  color: var(--ink);
+  border-bottom-color: var(--live);
+}
+
+.connection {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.connection::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.connection.open::before {
+  background: var(--live);
+}
+
+.connection.closed::before {
+  background: var(--critical);
+}
+
+main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 4rem;
+  display: grid;
+  gap: 1.75rem;
+}
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.page-head p,
+.meta {
+  color: var(--muted);
+}
+
+.meta {
+  font-size: var(--step--1);
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1.25rem;
+}
+
+/* ---------- Bandeau de flux ---------- */
+
+.flowbar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.flowbar > div {
+  padding: 1rem 1.25rem;
+  border-left: 1px solid var(--line);
+}
+
+.flowbar > div:first-child {
+  border-left: 0;
+}
+
+.flowbar dt {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.flowbar dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-figures);
+  font-size: var(--step-3);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.flowbar dd.critical {
+  color: var(--critical);
+}
+
+.flowbar dd.warning {
+  color: var(--warning);
+}
+
+/* ---------- Plan des zones ---------- */
+
+.supervision {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.zones {
+  display: grid;
+  gap: 1rem;
+}
+
+.zone {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.zone > h2 {
+  font-size: var(--step-1);
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.instruments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.instrument {
+  padding: 0.9rem 1rem;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin: 0 -1px -1px 0;
+  display: grid;
+  gap: 0.2rem;
+  position: relative;
+}
+
+.instrument a {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.instrument a:hover {
+  text-decoration: underline;
+}
+
+.reading {
+  font-family: var(--font-figures);
+  font-size: var(--step-2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.instrument.alerting {
+  background: var(--critical-bg);
+  box-shadow: inset 4px 0 0 var(--critical);
+}
+
+.instrument.silent .reading {
+  color: var(--muted);
+}
+
+.instrument .flash {
+  animation: flash 900ms ease-out;
+}
+
+@keyframes flash {
+  from {
+    color: var(--live);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .instrument .flash {
+    animation: none;
+  }
+}
+
+/* ---------- Alertes ---------- */
+
+.feed {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.alerts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.alert-card {
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--warning);
+  border-radius: 4px;
+  background: var(--surface);
+  padding: 0.75rem 0.9rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.alert-card.CRITICAL {
+  border-left-color: var(--critical);
+}
+
+.alert-card.resolved {
+  border-left-color: var(--line);
+  opacity: 0.85;
+}
+
+.alert-card strong {
+  font-weight: 600;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.05rem 0.45rem;
+  border-radius: 3px;
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.badge.CRITICAL {
+  background: var(--critical-bg);
+  color: var(--critical);
+}
+
+.badge.neutral {
+  background: #eef1f3;
+  color: var(--muted);
+}
+
+/* ---------- Boutons et formulaires ---------- */
+
+.button {
+  font: inherit;
+  font-weight: 500;
+  padding: 0.45rem 0.9rem;
+  border-radius: 4px;
+  border: 1px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.button.primary {
+  background: var(--ink);
+  color: #fff;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.segmented button {
+  font: inherit;
+  border: 0;
+  background: var(--surface);
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+  border-left: 1px solid var(--line);
+}
+
+.segmented button:first-child {
+  border-left: 0;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.controls {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.control-label {
+  font-size: var(--step--1);
+  color: var(--muted);
+  margin-right: 0.5rem;
+}
+
+input,
+select {
+  font: inherit;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid #93a3ad;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+}
+
+input[type='number'] {
+  width: 7rem;
+}
+
+input[type='text'] {
+  width: 100%;
+}
+
+.error {
+  border-left: 5px solid var(--critical);
+  background: var(--critical-bg);
+  padding: 0.75rem 1rem;
+}
+
+.error ul {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+/* ---------- Tableaux ---------- */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+th {
+  font-size: var(--step--1);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.num {
+  text-align: right;
+}
+
+@media (max-width: 1000px) {
+  .supervision {
+    grid-template-columns: 1fr;
+  }
+
+  .flowbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .flowbar > div:nth-child(3) {
+    border-left: 0;
+  }
+
+  .flowbar > div:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}

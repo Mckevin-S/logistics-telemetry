@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:cov": "jest --coverage",
-    "test:int": "jest --config jest.int.config.js --runInBand"
+    "test:int": "jest --config jest.int.config.js --runInBand",
+    "start:memory": "STORAGE=memory node dist/main.js"
   },
   "dependencies": {
     "@influxdata/influxdb-client": "^1.35.0",
