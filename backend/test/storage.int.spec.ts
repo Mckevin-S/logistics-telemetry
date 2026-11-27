@@ -71,7 +71,8 @@ describe('PostgreSQL', () => {
 });
 
 alertRepositoryContract('PostgreSQL', async () => {
-  await pool.query("delete from alert where id like 'a%'");
+  // Base partagée avec les tests précédents : le contrat part d'une table vide
+  await pool.query('delete from alert');
   return new PostgresAlertRepository(pool);
 });
 
